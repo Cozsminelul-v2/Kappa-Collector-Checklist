@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collector quest tracker</title>
+<meta name="description" content="Checklist for the Escape from Tarkov Collector quest items with icons, progress tracking, and switchable themes and layouts.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151512;--panel:#1d1e1a;--p2:#22231e;--line:#3b3c34;--text:#dcd8ca;--muted:#8f8c7e;--accent:#c9b57a;--on:#1b1a14;--found:#86a65f;--red:#e0584b;--slot:#0e0e0c;--hover:#2c2d26;
+--head:"Barlow Condensed","Bahnschrift","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.4 var(--body);transition:background .25s,color .25s}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 16px 72px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:700 44px/1 var(--head);margin:0 0 4px}
+.sub{color:var(--muted);margin:0;max-width:56ch}
+.dd{position:relative}
+#tbtn{display:flex;align-items:center;gap:8px;background:var(--accent);color:var(--on);border:0;border-radius:2px;padding:11px 16px;font:700 18px/1 var(--head);cursor:pointer}
+#tbtn svg{width:12px;height:12px;transition:transform .15s}
+#tbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#menu{position:absolute;right:0;top:calc(100% + 6px);width:min(330px,92vw);max-height:72vh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:20;padding:6px}
+#menu[hidden]{display:none}
+.mh{font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--text);padding:9px 10px;font:500 15px/1.2 var(--body);text-align:left;cursor:pointer;border-radius:2px}
+.mi:hover,.mi:focus-visible{background:var(--hover)}
+.mi[aria-checked=true]{background:var(--hover);box-shadow:inset 3px 0 var(--accent)}
+.mi small{margin-left:auto;color:var(--muted);font-size:13px}
+.sw{display:flex;padding-right:3px}.sw i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(128,128,128,.55);margin-right:-4px}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
+.count{font:700 36px/1 var(--head);color:var(--accent)}.count small{font-size:20px;color:var(--muted)}
+.bar{flex:1 1 180px;height:9px;background:var(--slot);border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--found);transition:width .3s}
+.msg{color:var(--muted);min-width:150px;text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.tools input,.tools select{background:var(--slot);border:1px solid var(--line);color:var(--text);padding:9px 12px;font:inherit;border-radius:2px}
+.tools input{flex:1 1 200px;min-width:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button,.reset{background:var(--panel);color:var(--text);border:0;padding:9px 14px;font:600 17px/1 var(--head);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.reset{border:1px solid var(--line);border-radius:2px;color:var(--muted)}
+.reset.armed{color:var(--red);border-color:var(--red)}
+.chk{flex:none;width:30px;height:30px;border:2px solid var(--muted);border-radius:2px;background:transparent;display:inline-grid;place-items:center;color:transparent;cursor:pointer;padding:0}
+.chk svg{width:19px;height:19px}
+.done .chk{background:var(--found);border-color:var(--found);color:var(--bg)}
+.nm a{color:inherit;text-decoration:none}.nm a:hover{color:var(--accent);text-decoration:underline}
+.done .nm{color:var(--muted);text-decoration:line-through}
+.done img{opacity:.35}
+.ini{font:700 26px/1 var(--head);color:var(--muted)}
+img{transition:opacity .15s}
+.none{color:var(--muted);padding:32px;text-align:center}
+/* table */
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+caption{background:var(--slot);font:700 20px/1 var(--head);padding:12px;border-bottom:1px solid var(--line)}
+th{background:var(--slot);color:var(--accent);font:600 17px/1 var(--head);padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.l,td.nm{text-align:left}
+tbody tr{background:var(--panel);cursor:pointer}tbody tr:nth-child(even){background:var(--p2)}tbody tr:hover{background:var(--hover)}
+td{padding:8px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+td.ic{width:150px}td.ic img{display:block;margin:0 auto;max-width:130px;max-height:130px;object-fit:contain}
+td.ck{width:56px}td.nm{font:600 19px/1.2 var(--head);padding-left:12px}td.fir{color:var(--red)}
+/* cards */
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.card{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);cursor:pointer}
+.card:hover{background:var(--hover)}.card.done{border-left-color:var(--found)}
+.card .slot{flex:none;width:80px;height:80px;background:var(--slot);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.card img{max-width:70px;max-height:70px;object-fit:contain}
+.card .nm{flex:1;min-width:0;font:600 20px/1.15 var(--head)}
+/* inventory grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:var(--panel);border:1px solid var(--line);cursor:pointer;text-align:center}
+.tile:hover{background:var(--hover);border-color:var(--accent)}.tile.done{border-color:var(--found)}
+.tile .slot{width:100%;height:120px;background:var(--slot);display:grid;place-items:center;overflow:hidden}
+.tile img{max-width:100px;max-height:100px;object-fit:contain}
+.tile .nm{font:600 17px/1.15 var(--head);min-height:2.3em;display:flex;align-items:center}
+.tile .chk{position:absolute;top:8px;right:8px;width:26px;height:26px;background:var(--panel)}
+.tile.done .chk{background:var(--found)}
+/* compact list */
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);max-width:760px}
+.row{display:flex;align-items:center;gap:12px;padding:6px 12px 6px 8px;background:var(--panel);border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}.row:nth-child(even){background:var(--p2)}.row:hover{background:var(--hover)}
+.row .slot{flex:none;width:46px;height:46px;display:grid;place-items:center}
+.row img{max-width:42px;max-height:42px;object-fit:contain}
+.row .nm{flex:1;min-width:0;font:600 18px/1.2 var(--head)}
+.tag{font:600 13px/1 var(--head);letter-spacing:.06em;color:var(--red);border:1px solid var(--red);padding:3px 6px;border-radius:2px}
+.row .chk{width:26px;height:26px}.row .chk svg{width:16px;height:16px}
+.hbtns{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.hb{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:2px;padding:11px 16px;font:700 18px/1 var(--head);cursor:pointer}
+.hb:hover{border-color:var(--accent)}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:9px 14px;font:600 16px/1 var(--head);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--accent);padding:12px 14px;margin-bottom:14px}
+.notice[hidden]{display:none}.notice span{flex:1 1 240px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:0;width:min(580px,92vw);max-height:90vh;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dinner{padding:20px 22px 22px}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dhead h2{font:700 28px/1 var(--head);margin:0}
+.dclose{background:none;border:0;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 4px}
+dialog section{padding:14px 0;border-top:1px solid var(--line)}
+dialog section:first-of-type{margin-top:8px}
+dialog h3{font:600 20px/1 var(--head);color:var(--accent);margin:0 0 6px}
+dialog p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.drow{display:flex;gap:8px;margin-top:8px}
+.drow input{flex:1;min-width:0;background:var(--slot);border:1px solid var(--line);color:var(--text);padding:9px 10px;font:14px/1.2 ui-monospace,Consolas,monospace;border-radius:2px}
+#dmsg{color:var(--red);min-height:1.4em;margin:6px 0 0}
+#tip{position:fixed;left:0;top:0;z-index:60;width:310px;max-width:calc(100vw - 16px);background:var(--panel);color:var(--text);border:1px solid var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.4);padding:12px;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s,visibility .12s}
+#tip.on{visibility:visible;opacity:1;transform:none}
+.tip-top{display:flex;gap:12px;align-items:center}
+.tip-img{flex:none;width:96px;height:96px;background:var(--slot);display:grid;place-items:center}
+.tip-img img{max-width:88px;max-height:88px;object-fit:contain}
+.tip-name{font:700 21px/1.1 var(--head)}
+.tip-tags,.tip-facts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tip-tags span,.tip-facts span{font:600 13px/1 var(--head);letter-spacing:.05em;border:1px solid var(--line);padding:3px 6px;border-radius:2px;color:var(--muted)}
+.tip-tags .fir{color:var(--red);border-color:var(--red)}.tip-tags .ok{color:var(--found);border-color:var(--found)}
+.tip-body{margin:10px 0 0;font-size:14px;line-height:1.45}.tip-body.dim{color:var(--muted)}
+.tip-foot{margin-top:9px;font-size:12px;color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Collector</h1>
+      <p class="sub">One of each item, all found in raid. Click a row to mark it as found. Progress is saved in this browser.</p>
+    </div>
+    <div class="hbtns"><button id="sbtn" class="hb" type="button">Save &amp; share</button>
+    <div class="dd">
+      <button id="tbtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Theme <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 4l4 4 4-4"/></svg></button>
+      <div id="menu" role="menu" hidden></div>
+    </div>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" role="status" hidden></div>
+  <div class="stats"><div class="count" id="count"></div><div class="bar"><i id="fill"></i></div><div class="msg" id="msg"></div></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search items" aria-label="Search items">
+    <div class="seg" id="seg">
+      <button data-f="all" aria-pressed="true"></button><button data-f="missing" aria-pressed="false"></button><button data-f="found" aria-pressed="false"></button>
+    </div>
+    <select id="sort" aria-label="Sort items"><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="missing">Missing first</option></select>
+    <button class="reset" id="reset">Clear all</button>
+  </div>
+  <main id="view"></main>
+  <footer>Item data and icons from the Escape from Tarkov Wiki.</footer>
+</div>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dinner">
+  <div class="dhead"><h2 id="dt">Save &amp; share progress</h2><button class="dclose" id="dclose" type="button" aria-label="Close">×</button></div>
+  <section>
+    <h3>Backup file</h3>
+    <p>Download your progress as a file. Restore it later, on another device, or after clearing your browser data.</p>
+    <div class="drow"><button class="btn pri" id="bdl" type="button">Download backup</button><button class="btn" id="bup" type="button">Restore from file</button><input id="bfile" type="file" accept=".json,application/json" hidden></div>
+  </section>
+  <section>
+    <h3>Share link</h3>
+    <p>Open this link on another device to load your progress there. Anyone with the link can see which items you have found.</p>
+    <div class="drow"><input id="lnk" readonly aria-label="Share link"><button class="btn" id="clnk" type="button">Copy</button></div>
+  </section>
+  <section>
+    <h3>Progress code</h3>
+    <p>A short code you can save in a note. Paste a code or a share link below to load it.</p>
+    <div class="drow"><input id="cod" readonly aria-label="Progress code"><button class="btn" id="ccod" type="button">Copy</button></div>
+    <div class="drow"><input id="pin" placeholder="Paste a progress code or link" aria-label="Paste a progress code or link"><button class="btn" id="pload" type="button">Load</button></div>
+  </section>
+  <p id="dmsg" role="status"></p>
+</div></dialog>
+
+<script>
+const BASE="https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/";
+const WIKI="https://escapefromtarkov.fandom.com/wiki/";
+const ITEMS=[
+["42 Signature Blend English Tea","e/e6/EnglishTeaIcon.png"],
+["Antique axe","b/bc/Antique_Axe_icon.png"],
+["Axel parrot figurine","b/b3/Axel_parrot_icon.png"],
+["BEAR Buddy plush toy","c/c2/Buddy_icon.png"],
+["Baddie's red beard","2/21/Baddie_icon.png"],
+["BakeEzy cook book","d/d2/BakeEzy_Cook_Book_icon.png"],
+["Battered antique book","6/63/BatteredBookIcon.png"],
+["Bottle of YMXC water","1/18/Bottle_of_YMXC_water_icon.png"],
+["Can of Dr. Lupo's coffee beans","e/e8/Lupo_Icon.png"],
+["Can of GigaBeef meat","a/ae/Can_of_GigaBeef_meat_icon.png"],
+["Can of RatCola soda","4/4b/RatCola_Icon.png"],
+["Deadlyslob's beard oil","6/6b/Deadlyslobs_beard_oil_icon.png"],
+["DesmondPilak CD","5/55/DesmondPilak_CD_icon.png"],
+["Domontovich ushanka hat","3/37/Domontovich_ushanka_hat_icon.png"],
+["DRD body armor","2/22/DRD_body_armor.png"],
+["Dunduk floppy disk","0/04/Dunduk_floppy_disk_icon.png"],
+["Fake mustache","7/72/Fake_Mustache_icon.png"],
+["#FireKlean gun lube","0/09/FireKlean_icon.png"],
+["French bakery baguette","d/dc/French_bakery_baguette_icon.png"],
+["Gingy keychain","b/b7/Gingy-keychain-icon.png"],
+["Glorious E mask","a/af/Glori_mask.png"],
+["Golden 1GPhone smartphone","f/fe/1gphone_icon.png"],
+["Golden egg","f/f2/Golden_egg_icon.png"],
+["Inseq gas pipe wrench","b/b2/Inseq_icon.png"],
+["JohnB Liquid DNB glasses","e/e6/JohnB_icon.png"],
+["LM KC-130 model aircraft","b/bf/LM_KC-130_model_aircraft_icon.png"],
+["Loot Lord plushie","3/3c/Loot_Lord_plushie_icon.png"],
+["LVNDMARK's rat poison","1/1c/Lvndmark_rat_poison_icon.png"],
+["Mazoni golden dumbbell","5/5c/Mazoni_golden_dumbbell_icon.png"],
+["Missam forklift key","b/b8/Missamkey.png"],
+["Nut Sack balaclava","e/e6/Nut_Sack_balaclava_icon.png"],
+["Pestily plague mask","9/9b/Plague_mask_icon.png"],
+["Press pass (issued for NoiceGuy)","9/91/NoiceguyPass_Icon.png"],
+["Raven figurine","c/c0/Raven_figurine_icon.png"],
+["SheefGG piggy bank","5/55/SheefGG_piggy_bank_icon.png"],
+["Shroud half-mask","8/81/Shroud_Icon.png"],
+["Silver Badge","4/41/Silver_Badge_icon.png"],
+["Smoke balaclava","4/45/Smoke_icon.png"],
+["Tamatthi kunai knife replica","b/be/Kunai_icon.png"],
+["Tigzresq splint","0/0e/Tigzresq_splint_icon.png"],
+["Veritas guitar pick","a/ae/VeritasGuitarPickIcon.png"],
+["Video cassette with the Cyborg Killer movie","a/a5/Video_cassette_with_the_Cyborg_Killer_movie_icon.png"],
+["Viibiin sneaker","b/b3/ViibiinSneaker_Icon.png"],
+["WZ Wallet","b/b2/WZ_Wallet_icon.png"]
+];
+
+/* ---------- themes: [bg, panel, p2, line, text, muted, accent, on, found, red, slot, hover] ---------- */
+const K=["bg","panel","p2","line","text","muted","accent","on","found","red","slot","hover"];
+const THEMES={
+ stash:{n:"Stash",c:["#151512","#1d1e1a","#22231e","#3b3c34","#dcd8ca","#8f8c7e","#c9b57a","#1b1a14","#86a65f","#e0584b","#0e0e0c","#2c2d26"]},
+ labs:{n:"Labs",c:["#0b1418","#112028","#14262f","#24414d","#d3e6ea","#7fa0a8","#4fd0d6","#05252a","#5fd39a","#ff7a6b","#071014","#193240"]},
+ dusk:{n:"Customs Dusk",c:["#1a1310","#251a15","#2b1f19","#4a3427","#ecd9c6","#a58b75","#e8964a","#2a1606","#9cbb62","#ef6a52","#120c09","#34251c"]},
+ bear:{n:"BEAR",c:["#161213","#211a1c","#271e20","#44343a","#e6d8da","#a08a8f","#d4574f","#1f0a09","#8dbb7a","#ff8a7a","#0f0b0c","#302326"]},
+ woods:{n:"Woods",c:["#10170f","#18221a","#1d291f","#2f4531","#d6e3d0","#86a07f","#8fc46a","#0f1a09","#b8e08a","#e8795f","#0b110a","#243327"]},
+ concrete:{n:"Concrete",l:1,c:["#d9d9d4","#ecece8","#e3e3de","#b3b3ab","#23241f","#686961","#d9651e","#fff8f0","#3f7d2e","#c0392b","#c9c9c3","#f6f6f2"]},
+ paper:{n:"Field Notes",l:1,c:["#f1e9d6","#f9f3e3","#f3ebd7","#cfc2a2","#3a3224","#7d705a","#7a3b1d","#fbf3e2","#4f7a2a","#b03a2e","#e4d9bd","#fffaf0"]},
+ terminal:{n:"Terminal",c:["#050805","#0a110a","#0d160d","#1e3a1e","#b8f5b8","#5f9a5f","#3dff6b","#04210c","#7dff9a","#ff6b5c","#030503","#132313"]},
+ nord:{n:"Nord",c:["#2e3440","#3b4252","#434c5e","#4c566a","#eceff4","#a3adc2","#88c0d0","#1f2933","#a3be8c","#bf616a","#272c36","#4c566a"]},
+ nightraid:{n:"Night Raid",c:["#15101f","#1e1730","#231b38","#3b2f5c","#e6dff5","#9e92bd","#b48cff","#1a0f33","#7ee0a8","#ff7a9c","#0e0a17","#2c2247"]},
+ solarized:{n:"Solarized",c:["#002b36","#073642","#0a3d4a","#1d5360","#eee8d5","#93a1a1","#b58900","#002b36","#859900","#dc322f","#00212b","#0d4452"]},
+ contrast:{n:"High contrast",c:["#000000","#0a0a0a","#111111","#6a6a6a","#ffffff","#c4c4c4","#ffe600","#000000","#3dff7a","#ff5a4d","#000000","#1f1f1f"]},
+ mint:{n:"Mint",l:1,c:["#e3f0ea","#f2faf6","#e9f5ef","#b5d3c6","#1c3329","#5d7d70","#1f8f6a","#f2fff9","#2e8b57","#c0392b","#d3e6dd","#ffffff"]},
+ sky:{n:"Sky",l:1,c:["#e4edf7","#f4f8fd","#ebf1f9","#b9cbe0","#1b2a3d","#5d7390","#2563b8","#f2f7ff","#2f8a4d","#c0392b","#d5e1f0","#ffffff"]},
+ rose:{n:"Rose",l:1,c:["#f6e6ea","#fdf3f5","#f9eaee","#dcb8c2","#3b1f28","#85606c","#b83a62","#fff4f7","#3f8a55","#b02a2a","#ecd3da","#fffafb"]}
+};
+const LAYOUTS={table:["Wiki table","icon column, like the wiki"],cards:["Cards","two-column cards"],grid:["Inventory grid","big icon tiles"],list:["Compact list","dense, one line each"]};
+const PRESETS=[["Wiki Classic","stash","table"],["Dusk Cards","dusk","cards"],["Labs Inventory","labs","grid"],["Field Notes","paper","list"],["Concrete Wiki","concrete","table"],["Woods Cards","woods","cards"],["BEAR Stash","bear","grid"],["Terminal Feed","terminal","list"],["Nord Cards","nord","cards"],["Night Raid Grid","nightraid","grid"],["Solarized Wiki","solarized","table"]];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let found=store.get("tarkov-collector-found",{});
+let prefs=Object.assign({theme:"stash",layout:"table",hover:true},store.get("tarkov-collector-prefs",{}));
+const qs=new URLSearchParams(location.search);
+if(THEMES[qs.get("theme")])prefs.theme=qs.get("theme");
+if(LAYOUTS[qs.get("layout")])prefs.layout=qs.get("layout");
+if(!THEMES[prefs.theme])prefs.theme="stash";
+if(!LAYOUTS[prefs.layout])prefs.layout="table";
+let filter="all",lastFocus=null;
+
+/* ---------- helpers ---------- */
+const h=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;k.forEach(x=>e.append(x));return e};
+const slug=n=>encodeURI(n.replace(/^#/,"").replace(/ /g,"_"));
+const initials=n=>n.replace(/^#/,"").split(" ").filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg>';
+function thumb(path,name){
+  const i=new Image();i.loading="lazy";i.referrerPolicy="no-referrer";i.alt="";i.src=BASE+path+"/revision/latest";
+  i.onerror=()=>{const s=h("span","ini",initials(name));i.replaceWith(s)};return i;
+}
+function link(name){const a=h("a","");a.href=WIKI+slug(name);a.target="_blank";a.rel="noopener";a.textContent=name;a.onclick=e=>e.stopPropagation();return a}
+function chk(name,done){const b=h("button","chk");b.type="button";b.innerHTML=CHECK;b.setAttribute("aria-pressed",done);b.setAttribute("aria-label",(done?"Unmark ":"Mark ")+name+" as found");return b}
+function toggle(name){lastFocus=name;if(found[name])delete found[name];else found[name]=true;store.set("tarkov-collector-found",found);render()}
+
+/* ---------- layouts: each returns the element for one item ---------- */
+const ROW={
+ table:(n,p,d)=>h("tr","",h("td","ck",chk(n,d)),h("td","ic",thumb(p,n)),h("td","nm",link(n)),h("td","","1"),h("td","fir","Yes")),
+ cards:(n,p,d)=>h("li","card",h("div","slot",thumb(p,n)),h("div","nm",link(n)),chk(n,d)),
+ grid:(n,p,d)=>h("div","tile",chk(n,d),h("div","slot",thumb(p,n)),h("div","nm",link(n))),
+ list:(n,p,d)=>h("li","row",h("div","slot",thumb(p,n)),h("div","nm",link(n)),h("span","tag","FIR"),chk(n,d))
+};
+function wrap(layout,els){
+  if(layout==="table"){
+    const t=h("table","");t.innerHTML='<caption>Related Quest Items</caption><thead><tr><th>Found</th><th>Icon</th><th class="l">Item name</th><th>Amount</th><th>Find in raid</th></tr></thead>';
+    t.append(h("tbody","",...els));return h("div","scroll",t);
+  }
+  return h(layout==="grid"?"div":"ul",layout==="grid"?"grid":layout==="cards"?"cards":"list",...els);
+}
+
+/* ---------- render ---------- */
+function render(){
+  hideTip();hoverEl=null;
+  const term=$("q").value.trim().toLowerCase(),sort=$("sort").value;
+  let list=ITEMS.filter(([n])=>{
+    const d=!!found[n];
+    return (filter==="all"||(filter==="found")===d)&&(!term||n.toLowerCase().includes(term));
+  });
+  const key=n=>n.replace(/^#/,"").toLowerCase();
+  list.sort((a,b)=>sort==="za"?key(b[0]).localeCompare(key(a[0])):sort==="missing"?(!!found[a[0]]-!!found[b[0]])||key(a[0]).localeCompare(key(b[0])):key(a[0]).localeCompare(key(b[0])));
+  const els=list.map(([n,p])=>{
+    const d=!!found[n],e=ROW[prefs.layout](n,p,d);
+    e.classList.toggle("done",d);e.dataset.n=n;e.onclick=()=>toggle(n);return e;
+  });
+  const view=$("view");view.replaceChildren();
+  if(els.length)view.append(wrap(prefs.layout,els));
+  else view.append(h("div","none",filter==="found"?"Nothing marked as found yet.":"No items match your search."));
+  if(lastFocus){const t=[...view.querySelectorAll("[data-n]")].find(e=>e.dataset.n===lastFocus);t&&t.querySelector(".chk").focus();lastFocus=null}
+  const total=ITEMS.length,n=ITEMS.filter(i=>found[i[0]]).length;
+  $("count").innerHTML=n+"<small> / "+total+"</small>";
+  $("fill").style.width=(n/total*100)+"%";
+  $("msg").textContent=n===total?"All items found.":(total-n)+" left to find";
+  const b=$("seg").children;b[0].textContent="All "+total;b[1].textContent="Missing "+(total-n);b[2].textContent="Found "+n;
+}
+
+/* ---------- theme chooser ---------- */
+function applyPrefs(){
+  const t=THEMES[prefs.theme],r=document.documentElement;
+  K.forEach((k,i)=>r.style.setProperty("--"+k,t.c[i]));
+  r.style.colorScheme=t.l?"light":"dark";
+  store.set("tarkov-collector-prefs",prefs);
+}
+function swatch(t){const s=h("span","sw");[0,1,6].forEach(i=>{const d=h("i");d.style.background=THEMES[t].c[i];s.append(d)});return s}
+function item(label,checked,fn,lead,sub){
+  const b=h("button","mi");b.type="button";b.setAttribute("role","menuitemradio");b.setAttribute("aria-checked",checked);
+  if(lead)b.append(lead);b.append(label);if(sub)b.append(h("small","",sub));
+  b.onclick=()=>{fn();buildMenu();render()};return b;
+}
+function buildMenu(){
+  const m=$("menu");m.replaceChildren(h("div","mh","Versions"));
+  PRESETS.forEach(([n,t,l])=>m.append(item(n,prefs.theme===t&&prefs.layout===l,()=>{prefs.theme=t;prefs.layout=l;applyPrefs()},swatch(t),LAYOUTS[l][0])));
+  m.append(h("div","mh","Color scheme"));
+  Object.keys(THEMES).forEach(t=>m.append(item(THEMES[t].n,prefs.theme===t,()=>{prefs.theme=t;applyPrefs()},swatch(t),THEMES[t].l?"light":"dark")));
+  m.append(h("div","mh","Layout"));
+  Object.keys(LAYOUTS).forEach(l=>m.append(item(LAYOUTS[l][0],prefs.layout===l,()=>{prefs.layout=l;applyPrefs()},null,LAYOUTS[l][1])));
+  m.append(h("div","mh","Options"));
+  const o=item("Hover cards",prefs.hover,()=>{prefs.hover=!prefs.hover;applyPrefs()},null,"wiki preview");
+  o.setAttribute("role","menuitemcheckbox");m.append(o);
+}
+function setMenu(open){
+  $("menu").hidden=!open;$("tbtn").setAttribute("aria-expanded",open);
+  if(open)$("menu").querySelector("[aria-checked=true]")?.focus();
+}
+$("tbtn").onclick=()=>setMenu($("menu").hidden);
+document.addEventListener("click",e=>{if(!e.target.closest(".dd"))setMenu(false)});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("menu").hidden){setMenu(false);$("tbtn").focus()}
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!$("menu").hidden){
+    const mi=[...$("menu").querySelectorAll(".mi")],i=mi.indexOf(document.activeElement);
+    mi[(i+(e.key==="ArrowDown"?1:-1)+mi.length)%mi.length].focus();e.preventDefault();
+  }
+});
+
+/* ---------- controls ---------- */
+$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;[...$("seg").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("q").oninput=render;$("sort").onchange=render;
+let armed;
+$("reset").onclick=function(){
+  if(!this.classList.contains("armed")){this.classList.add("armed");this.textContent="Click again to clear";armed=setTimeout(()=>{this.classList.remove("armed");this.textContent="Clear all"},3000);return}
+  clearTimeout(armed);found={};store.set("tarkov-collector-found",found);this.classList.remove("armed");this.textContent="Clear all";render();
+};
+
+/* ---------- hover cards ---------- */
+const BYNAME=new Map(ITEMS),API="https://escapefromtarkov.fandom.com/api.php";
+const tip=$("tip"),WKEY="tarkov-collector-wiki-v2",inflight=new Map(),failed=new Set();
+let wcache=store.get(WKEY,{}),hoverEl=null,tipFor=null,tipTimer=null,mx=0,my=0;
+const tidy=t=>t.replace(/\[\d+\]/g," ").replace(/\s+/g," ").trim();
+const GQL="https://api.tarkov.dev/graphql";
+/* weight and size come from the structured tarkov.dev game data, not from scraping wiki HTML */
+function gameFacts(name){
+  return fetch(GQL,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({query:"query($n:String){items(name:$n){name weight width height}}",variables:{n:name}})})
+  .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    const list=(j.data&&j.data.items)||[],w=name.toLowerCase();
+    const it=list.find(i=>i.name.toLowerCase()===w)||list.find(i=>i.name.toLowerCase()===w.replace(/^#/,""));
+    const f=[];if(!it)return f;
+    if(typeof it.weight==="number")f.push(["Weight",(+it.weight.toFixed(3))+" kg"]);
+    if(it.width&&it.height)f.push(["Size",it.width+"×"+it.height]);
+    return f;
+  });
+}
+function wikiText(name){
+  const url=API+"?action=parse&prop=text&section=0&redirects=1&format=json&origin=*&page="+encodeURIComponent(name.replace(/^#/,"").replace(/ /g,"_"));
+  return fetch(url).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    const html=j.parse&&j.parse.text&&j.parse.text["*"];if(!html)throw 0;
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    doc.querySelectorAll("table,aside,style,script,sup,figure,.mw-editsection,.navbox,.toc,.thumb").forEach(e=>e.remove());
+    let text="";
+    for(const p of doc.querySelectorAll("p")){const t=tidy(p.textContent);if(t.length>40){text=t;break}}
+    if(text.length>300)text=text.slice(0,297).replace(/\s+\S*$/,"")+"…";
+    return text;
+  });
+}
+function wikiInfo(name){
+  const hit=wcache[name];
+  if(hit&&Date.now()-hit.t<6048e5)return Promise.resolve(hit.d);
+  if(failed.has(name))return Promise.reject();
+  if(inflight.has(name))return inflight.get(name);
+  const pr=Promise.allSettled([wikiText(name),gameFacts(name)]).then(([a,b])=>{
+    if(a.status!=="fulfilled"&&b.status!=="fulfilled"){failed.add(name);throw 0}
+    const d={text:a.status==="fulfilled"?a.value:null,facts:b.status==="fulfilled"?b.value:[]};
+    if(a.status==="fulfilled"&&b.status==="fulfilled"){wcache[name]={t:Date.now(),d};store.set(WKEY,wcache)}
+    return d;
+  }).finally(()=>inflight.delete(name));
+  inflight.set(name,pr);return pr;
+}
+function placeTip(x,y){
+  const w=tip.offsetWidth,hh=tip.offsetHeight,pad=8;
+  let l=x+18,t=y+18;
+  if(l+w>innerWidth-pad)l=x-w-18;
+  if(t+hh>innerHeight-pad)t=innerHeight-hh-pad;
+  tip.style.left=Math.max(pad,l)+"px";tip.style.top=Math.max(pad,t)+"px";
+}
+function hideTip(){clearTimeout(tipTimer);tipFor=null;tip.classList.remove("on")}
+function showTip(el,x,y){
+  if(!prefs.hover)return;
+  const n=el.dataset.n,path=BYNAME.get(n);if(!path)return;
+  tipFor=n;
+  const img=new Image();img.referrerPolicy="no-referrer";img.alt="";img.src=BASE+path+"/revision/latest";
+  const body=h("p","tip-body dim","Loading wiki info…"),facts=h("div","tip-facts");
+  tip.replaceChildren(
+    h("div","tip-top",h("div","tip-img",img),h("div","",h("div","tip-name",n),
+      h("div","tip-tags",h("span","fir","FIR"),h("span","","Handover ×1"),h("span",found[n]?"ok":"",found[n]?"Found":"Not found yet")))),
+    body,facts,h("div","tip-foot","Summary from the Tarkov Wiki (CC BY-SA). Click the name to open the page."));
+  placeTip(x,y);tip.classList.add("on");
+  wikiInfo(n).then(d=>{
+    if(tipFor!==n)return;
+    body.className="tip-body";body.textContent=d.text||(d.text===null?"Couldn’t load the wiki summary right now.":"No summary on the wiki page yet.");
+    if(!d.text)body.classList.add("dim");
+    d.facts.forEach(f=>facts.append(h("span","",f[0]+": "+f[1])));
+    placeTip(mx||x,my||y);
+  }).catch(()=>{if(tipFor!==n)return;body.textContent="Couldn’t load the wiki summary right now.";placeTip(mx||x,my||y)});
+}
+const vw=$("view");
+vw.addEventListener("mouseover",e=>{
+  if(!matchMedia("(hover:hover)").matches)return;
+  const el=e.target.closest("[data-n]");
+  if(!el||el===hoverEl)return;
+  hoverEl=el;clearTimeout(tipTimer);mx=e.clientX;my=e.clientY;
+  tipTimer=setTimeout(()=>showTip(el,mx,my),280);
+});
+vw.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(hoverEl&&tip.classList.contains("on"))placeTip(mx,my)});
+vw.addEventListener("mouseout",e=>{
+  const el=e.target.closest("[data-n]");
+  if(el&&el===hoverEl&&!el.contains(e.relatedTarget)){hoverEl=null;hideTip()}
+});
+vw.addEventListener("focusin",e=>{
+  const el=e.target.closest("[data-n]");
+  if(!el||!e.target.matches(":focus-visible"))return;
+  const r=el.getBoundingClientRect();clearTimeout(tipTimer);
+  tipTimer=setTimeout(()=>showTip(el,r.left+Math.min(r.width,160),r.bottom-12),200);
+});
+vw.addEventListener("focusout",hideTip);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+addEventListener("scroll",hideTip,{passive:true});
+
+/* ---------- save & share ---------- */
+const PFX="TC1-";
+const hash=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return((x>>>0)%60466176).toString(36).padStart(5,"0")};
+const foundNames=()=>ITEMS.map(i=>i[0]).filter(n=>found[n]);
+const encode=()=>PFX+foundNames().map(hash).join("");
+function decode(text){
+  const m=String(text).match(/TC1-([0-9a-z]*)/i);if(!m)return null;
+  const body=m[1].toLowerCase();if(body.length%5)return null;
+  const set=new Set(body.match(/.{5}/g)||[]);
+  return ITEMS.map(i=>i[0]).filter(n=>set.has(hash(n)));
+}
+function shareUrl(){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("p",encode());return u.toString()}
+const dlg=$("dlg"),say=t=>{$("dmsg").textContent=t};
+async function copy(text,btn){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const t=h("textarea");t.value=text;document.body.append(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
+  const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>{btn.textContent=o},1400);
+}
+$("sbtn").onclick=()=>{$("lnk").value=shareUrl();$("cod").value=encode();$("pin").value="";say("");dlg.showModal()};
+$("dclose").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+$("clnk").onclick=function(){copy($("lnk").value,this)};
+$("ccod").onclick=function(){copy($("cod").value,this)};
+$("bdl").onclick=()=>{
+  const data={app:"tarkov-collector-tracker",version:1,exported:new Date().toISOString(),found:foundNames(),theme:prefs.theme,layout:prefs.layout};
+  const a=h("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="collector-progress.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  say("");
+};
+
+/* an import is never applied silently: the person picks replace, add or cancel */
+let pending=null;
+function drawNotice(){
+  const n=$("notice");n.replaceChildren();
+  if(!pending){n.hidden=true;return}
+  const c=pending.names.length,have=foundNames().length;
+  const apply=merge=>{if(!merge)found={};pending.names.forEach(x=>{found[x]=true});store.set("tarkov-collector-found",found);pending=null;drawNotice();render()};
+  const mk=(t,f,cls)=>{const b=h("button","btn "+(cls||""),t);b.type="button";b.onclick=f;return b};
+  n.append(h("span","",pending.src+" has "+c+" found "+(c===1?"item":"items")+". You currently have "+have+"."),
+    mk("Replace mine",()=>apply(false),"pri"),mk("Add to mine",()=>apply(true)),mk("Cancel",()=>{pending=null;drawNotice()}));
+  n.hidden=false;
+}
+function offer(names,src){pending={names,src};drawNotice();window.scrollTo({top:0,behavior:"smooth"})}
+$("bup").onclick=()=>$("bfile").click();
+$("bfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.found))throw 0;
+    const known=new Set(ITEMS.map(i=>i[0]));
+    dlg.close();offer(d.found.filter(x=>known.has(x)),"The file “"+f.name+"”");
+  }catch(err){say("That file isn’t a valid backup.")}
+};
+$("pload").onclick=()=>{
+  const names=decode($("pin").value);
+  if(!names){say("That doesn’t look like a progress code or link.");return}
+  dlg.close();offer(names,"That code");
+};
+
+applyPrefs();buildMenu();render();
+
+const sp=qs.get("p");
+if(sp!==null){
+  const names=decode(sp);if(names)offer(names,"This link");
+  try{const u=new URL(location.href);u.searchParams.delete("p");history.replaceState(null,"",u)}catch(e){}
+}
+</script>
+</body>
+</html>
